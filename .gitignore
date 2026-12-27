@@ -1,0 +1,6 @@
+# Données téléchargées et fichiers produits par build.py
+raw/
+autonome/
+site/*.json
+node_modules/
+.env*

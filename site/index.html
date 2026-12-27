@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Borne rapide Q4</title>
+<meta name="claude:search" content="Outil qui trouve la borne de recharge rapide faisant gagner le plus de temps près d'une position en France, pour une Audi Q4 45 e-tron. On indique sa ville ou ses coordonnées, sa batterie actuelle et visée ; la page classe les stations par temps total, trajet et charge compris. Style panneau d'autoroute bleu. Autres noms : recherche de bornes, superchargeur, IRVE.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1c);--ink:light-dark(#10131c,#f1f3fa);--soft:light-dark(#565c6b,#a9b0c4);--line:light-dark(#d9dce4,#2a3150);--blue:light-dark(#0046ad,#0a2f7a);--bar:light-dark(#0046ad,#6f9dff);--red:light-dark(#d1001f,#ff5a68);--sel:light-dark(#e9f0ff,#141d3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header{background:var(--blue);color:#fff;padding:20px 0 28px}
+h1{font-size:22px;font-weight:800;margin:0 0 14px;line-height:1.1}h2{font-size:26px;line-height:1.1;margin:0 0 6px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 18px;align-items:end}
+label{display:block;font-size:14px;font-weight:600}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px;width:100%}
+input[type=text],select{border:0;background:#fff;color:#10131c;padding:6px 12px}
+input[type=range]{accent-color:#fff;margin:0}
+button{cursor:pointer;border:2px solid #fff;background:transparent;color:#fff;font-weight:600;padding:4px 14px}
+:focus-visible{outline:3px solid #ffd4da;outline-offset:2px}
+.pos{position:relative}#sug{position:absolute;z-index:5;left:0;right:0;top:100%;background:#fff;color:#10131c;border-radius:6px;overflow:hidden;box-shadow:0 8px 24px #0006}
+#sug button{border:0;border-radius:0;color:#10131c;text-align:left;font-weight:400}#sug button:hover,#sug button:focus{background:#dfe9ff}
+#msg{margin:12px 0 0;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:center}
+.sign{border:3px solid #fff;border-radius:14px;padding:20px}
+.sign p{margin:0 0 6px}.sign .n{font-size:clamp(24px,3.4vw,34px);font-weight:800;line-height:1.08;margin:4px 0 8px}
+.big{font-size:clamp(56px,9vw,92px);font-weight:800;line-height:1}.big small{font-size:.32em;margin-left:.25em}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.go a{flex:1 1 130px;text-align:center;padding:10px;border-radius:6px;background:#fff;color:#0046ad;font-weight:800;text-decoration:none}
+#radar{display:block;width:100%;max-width:440px;margin:auto;aspect-ratio:1}
+main.w{padding-top:32px;padding-bottom:32px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 18px}
+.tools select{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ok{font-weight:600;border-top:1px solid #fff8;padding-top:8px}
+.i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line)}.i a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none}
+.go .wz{flex:2 1 100%;font-size:19px}
+.r{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 84px;gap:4px 18px;align-items:center;width:100%;text-align:left;border:0;border-radius:0;color:var(--ink);font-weight:400;padding:12px 8px}
+.r[aria-pressed=true]{background:var(--sel)}
+.r b{display:block;line-height:1.25}.r small,.note{color:var(--soft);font-size:14px}
+.r strong{white-space:nowrap;font-size:24px;text-align:right}
+.t{display:flex;height:16px;border-radius:3px;overflow:hidden}.t i{background:var(--soft)}.t u{background:var(--bar)}
+.key i,.key u{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 5px 0 0;background:var(--soft)}.key u{background:var(--bar);margin-left:14px}
+section{margin-bottom:40px}#curve{width:100%;height:270px;display:block}svg text{font:600 13px Overpass,Arial,sans-serif}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.r{grid-template-columns:minmax(0,1fr) 84px}.r .c{grid-column:1/-1;grid-row:2}}
+</style></head><body>
+<header><div class="w"><h1>La charge la plus rapide pour votre Q4 45 e-tron</h1>
+<form id="f" autocomplete="off">
+<div class="pos"><label for="q">Votre position</label><input type="text" id="q" placeholder="Ville, code postal ou 48.8566, 2.3522"><div id="sug"></div></div>
+<div id="gpsbox" hidden><button type="button" id="gps">Me localiser</button></div>
+<div><label for="soc">Batterie actuelle : <output id="socv"></output></label><input type="range" id="soc" min="3" max="95" value="20"></div>
+<div><label for="tgt">Charger jusqu'à : <output id="tgtv"></output></label><input type="range" id="tgt" min="20" max="100" value="80"></div>
+</form><p id="msg" role="status">Chargement des bornes…</p>
+<div class="hero"><div class="sign" id="best" aria-live="polite"></div><svg id="radar" viewBox="0 0 400 400" role="img" aria-label="Stations autour de vous, le nord en haut"></svg></div>
+</div></header>
+<main class="w"><section><h2>Les meilleures stations</h2><p class="note key"><i></i>Trajet<u></u>Charge. Touchez une station pour la voir en haut.</p>
+<div class="tools"><label>Classer par<select id="sort"><option value="total">Temps total le plus court</option><option value="ch">Temps de charge le plus court</option><option value="km">Distance la plus courte</option></select></label>
+<label>Rayon (km)<select id="rad"><option>5</option><option>10</option><option selected>25</option><option>50</option><option>100</option></select></label>
+<label>Points de charge<select id="min"><option value="1">Peu importe</option><option value="4">4 et plus (moins d'attente)</option><option value="8">8 et plus</option></select></label>
+<label id="freebox" hidden>Disponibilité<select id="free"><option value="1">Au moins 1 libre</option><option value="2">Au moins 2 libres</option><option value="4">Au moins 4 (plus sûr)</option><option value="0">Toutes, même complètes</option></select></label>
+<label>Vérification<select id="ver"><option value="1">En service, signal récent</option><option value="2">Et confirmée par des conducteurs</option></select></label>
+<label>État de la batterie<select id="cold"><option value="1">À bonne température</option><option value="0.6">Froide, non préconditionnée</option></select></label></div>
+<div id="list"></div></section>
+<section><h2 id="ct">Puissance acceptée selon la batterie</h2><p class="note" id="cn"></p><svg id="curve" role="img" aria-label="Courbe de charge"></svg></section>
+<section><h2>Comment c'est calculé</h2><p>Pour chaque station, l'outil retient à chaque pour cent de batterie la plus faible des deux puissances : celle de la borne et celle que la voiture accepte. Au-delà de 175 kW, une borne plus puissante ne vous fait donc rien gagner.</p>
+<p>Le trajet est estimé à partir de la distance à vol d'oiseau, sans trafic. La batterie consommée en route est déduite, à 20 kWh/100 km. « Batterie froide » réduit la puissance acceptée de 40 % : c'est une hypothèse, pas une mesure.</p>
+<h2 id="vt">Ce que « vérifiée » veut dire</h2><p>Une borne n'apparaît que si elle remplit toutes ces conditions : prise CCS d'au moins 40 kW, accès public déclaré, position cohérente, et état « en service » transmis par la borne elle-même dans les 7 jours avant le contrôle. <span id="cnt"></span></p><p id="occn">L'occupation n'est pas connue dans cette version : regardez l'application de l'opérateur avant de partir.</p>
+<p class="note">Courbe de charge : EVKX.net (Q4 Sportback 45 e-tron, batterie 77 kWh utiles). <span id="src"></span></p></section></main>
+<!--DATA-->
+<script>{
+const C=[50,70,89,105,119,137,145,150,154,158,163,161,162,165,166,168,170,171,173,175,175,175,175,175,175,175,176,176,176,176,176,177,176,176,176,175,175,174,171,169,164,162,160,157,155,150,148,148,146,144,142,139,135,123,120,116,114,110,107,106,104,102,102,100,98,98,95,97,95,95,93,90,88,85,83,80,78,76,74,73,70,67,61,55,49,43,36,32,32,32,32,32,32,32,30,30,28,27,26,25,24];
+const NET=76.6,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\bst\b/g,'saint').replace(/\bste\b/g,'sainte').trim();
+const nf=(n,d=0)=>n.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const dur=m=>m<60?`${Math.round(m)} min`:`${Math.floor(Math.round(m)/60)} h ${String(Math.round(m)%60).padStart(2,'0')}`;
+let S=[],V=[],M={},live=null,gerr='',pos={n:'Paris (exemple)',la:48.8566,lo:2.3522},pick=null,R=[];
+const KEY='borne-q4';
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){if(s.pos&&isFinite(s.pos.la)&&isFinite(s.pos.lo))pos=s.pos;for(const k in s.v)if($(k)&&s.v[k])$(k).value=s.v[k]}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({pos,v:Object.fromEntries(['soc','tgt','sort','rad','min','free','ver','cold'].map(k=>[k,$(k).value]))}))}catch{}};
+const hav=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y))};
+const chg=(a,b,kw,f)=>{let m=0;for(let s=a;s<b-1e-9;){const n=Math.min(b,Math.floor(s+1e-9)+1),p=Math.min(kw,C[Math.min(100,Math.floor(s+1e-9))]*f);m+=(n-s)/100*NET/(p*.95)*60;s=n}return m};
+const plan=(s,soc,tgt,f)=>{const air=hav(pos.la,pos.lo,s[0],s[1]),km=air*1.3,dr=km/(28+55*(1-Math.exp(-km/30)))*60+1,arr=soc-km*20/100/NET*100;
+ return{s,air,km,dr,arr,ch:arr>=tgt?0:chg(Math.max(arr,0),tgt,s[4][0][0],f),kw:s[4][0][0],n:s[4].reduce((a,p)=>a+p[1],0),nt:s[4][0][1]}};
+// Temps réel (version hébergée seulement) : remplace les puissances déclarées par celles des bornes en service, et compte les libres.
+const now=s=>{if(!live)return s;const o=[];let fr=0,oc=0,ft=0;for(const[k,,ids]of s[4]){const l=ids.map(i=>live.get(i)).filter(x=>x&&x[0]==='en_service'),f=l.filter(x=>x[1]==='libre').length;for(const x of l)if(x[1]==='libre')ft=Math.max(ft,x[2]);fr+=f;oc+=l.filter(x=>x[1]==='occupe').length;if(l.length)o.push([k,l.length,f])}
+ if(!o.length)return null;const best=o.find(x=>x[2])||o[0],c=[...s];c[4]=[best,...o.filter(x=>x!==best)];c.free=fr;c.occ=oc;c.ft=ft;c.src=s;return c};
+const calc=()=>{const soc=+$('soc').value,tgt=Math.max(+$('tgt').value,soc+1),f=+$('cold').value,rad=+$('rad').value,min=+$('min').value,k=$('sort').value;
+ const dl=rad/110,dn=rad/(111*Math.cos(pos.la*Math.PI/180));
+ const all=S.filter(s=>Math.abs(s[0]-pos.la)<dl&&Math.abs(s[1]-pos.lo)<dn&&(+$('ver').value<2||s[8])).map(now).filter(Boolean).map(s=>plan(s,soc,tgt,f)).filter(r=>r.air<=rad&&r.n>=min&&(!live||r.s.free>=+$('free').value));
+ R=all.filter(r=>r.arr>=3);for(const r of R)r.total=r.dr+r.ch;
+ const full=r=>+(live&&!r.s.free&&r.s.occ>0);R.sort((a,b)=>full(a)-full(b)||Math.round(a[k])-Math.round(b[k])||a.total-b.total||b.nt-a.nt);return{far:all.length-R.length,soc,tgt,f,rad}};
+const draw=()=>{$('socv').textContent=$('soc').value+' %';$('tgtv').textContent=$('tgt').value+' %';if(!S.length)return;
+ const o=calc();save();const p=R.find(r=>(r.s.src||r.s)===pick)||R[0];
+ $('msg').textContent=gerr+`${pos.n} : ${R.length} station${R.length>1?'s':''} vérifiée${R.length>1?'s':''} à moins de ${o.rad} km`+(o.far?`, ${o.far} hors de portée avec votre batterie`:'')+'.';
+ if(!p){$('best').innerHTML='<p class="n">Aucune station rapide ici</p><p>Élargissez le rayon ou assouplissez les filtres.</p>'}
+ else{const s=p.s,ll=s[0]+','+s[1];$('best').innerHTML=`<p>${p===R[0]?{total:'Vous repartez le plus vite de',ch:'Charge la plus courte',km:'Station la plus proche'}[$('sort').value]:'Station choisie'}</p><div class="n">${esc(s[2])}</div><p>${esc([s[3],norm(s[3]).includes(norm(s[5]))?'':s[5]].filter(Boolean).join(', '))}</p><div class="big">${dur(p.total)} <small>au total</small></div><p>${dur(p.dr)} de route (environ ${nf(p.km,p.km<10?1:0)} km), puis ${dur(p.ch)} de charge de ${Math.round(p.arr)} à ${o.tgt}\u00a0%.</p><p>${s[4].map(x=>`${x[1]} × ${x[0]} kW`).join(', ')}${s[6]==='24'?', ouvert 24 h/24':s[6]?', horaires : '+esc(s[6]):''}</p><p class="ok">${seen(s)}</p><div class="go"><a class="wz" target="_blank" rel="noopener" href="${waze(s)}">Y aller avec Waze</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving">Google Maps</a></div>`}
+ $('list').innerHTML=R.length?(()=>{const T=R.slice(0,15),mx=Math.max(...T.map(r=>r.total));return T.map((r,i)=>`<div class="i"><button type="button" class="r" data-i="${i}" aria-pressed="${r===p}"><span><b>${esc(r.s[2])}</b><small>${esc(r.s[5])}<br>${r.nt} × ${r.kw} kW, ${nf(r.km,1)} km${live?', '+occ(r.s).toLowerCase():''}</small></span><span class="c"><span class="t" style="width:${r.total/mx*100}%"><i style="width:${r.dr/r.total*100}%"></i><u style="flex:1"></u></span><small>${dur(r.dr)} + ${dur(r.ch)}</small></span><strong>${dur(r.total)}</strong></button><a target="_blank" rel="noopener" href="${waze(r.s)}" aria-label="Aller à ${esc(r.s[2])} avec Waze">Waze</a></div>`).join('')})():'<p>Aucun résultat avec ces critères.</p>';
+ radar(p,o);curve(p,o)};
+const waze=s=>`https://www.waze.com/ul?ll=${s[0]}%2C${s[1]}&navigate=yes&zoom=17`;
+const day=t=>new Date(t*1000).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<2?"à l'instant":'il y a '+dur(m)};
+const occ=s=>s.free===undefined?'':s.free?`${s.free} libre${s.free>1?'s':''}, signal ${ago(s.ft)}`:s.occ?'Tout est occupé':'Occupation inconnue';
+const seen=s=>(live?occ(s)+'. ':'')+`Vérifiée : la borne s'est signalée en service le ${day(s[7])}`+(s[8]?', et des conducteurs la confirment sur Open Charge Map.':'.');
+const radar=(p,o)=>{const cs=Math.cos(pos.la*Math.PI/180),T=R.slice(0,15);if(p&&!T.includes(p))T.push(p);const M=Math.max(1,...T.map(r=>r.air))*1.12,xy=r=>[200+(r.s[1]-pos.lo)*111.2*cs/M*185,200-(r.s[0]-pos.la)*111.2/M*185];
+ let h='';for(const k of[1,.66,.33])h+=`<circle cx="200" cy="200" r="${185*k}" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".5"/>`;
+ h+=`<text x="200" y="11" fill="#fff" text-anchor="middle">N</text><text x="200" y="${200+185*.66-6}" fill="#fff" text-anchor="middle">${nf(M*.66,M<10?1:0)} km</text>`;
+ for(const r of [...T].reverse()){const[x,y]=xy(r),b=r===p;if(b)h+=`<line x1="200" y1="200" x2="${x}" y2="${y}" stroke="#fff" stroke-width="3"/>`;h+=`<circle cx="${x}" cy="${y}" r="${b?13:4+r.kw/60}" fill="${b?'#d1001f':'#fff'}" fill-opacity="${b?1:.75}" stroke="${b?'#fff':'#0046ad'}" stroke-width="${b?3:1}"/>`}
+ h+='<path d="M200 186l10 24-10-6-10 6z" fill="#fff" stroke="#0046ad"/>';$('radar').innerHTML=h};
+const curve=(p,o)=>{const e=$('curve'),w=e.clientWidth||600,H=270,x=s=>36+s/100*(w-62),y=k=>H-28-k/190*(H-44);const kw=p?p.kw:175,a=p?Math.max(0,Math.round(p.arr)):o.soc;
+ let h='';for(const k of[50,100,150])h+=`<line x1="36" x2="${w-26}" y1="${y(k)}" y2="${y(k)}" stroke="var(--line)"/><text x="0" y="${y(k)+4}" fill="var(--soft)">${k}</text>`;
+ for(const s of[0,20,40,60,80,100])h+=`<text x="${x(s)}" y="${H-6}" text-anchor="middle" fill="var(--soft)">${s} %</text>`;
+ let A='';for(let s=a;s<=o.tgt;s++)A+=`L${x(s)} ${y(Math.min(kw,C[s]*o.f))}`;if(o.tgt>a)h+=`<path d="M${x(a)} ${y(0)}${A}L${x(o.tgt)} ${y(0)}z" fill="var(--bar)"/>`;
+ h+=`<path d="M${C.map((k,s)=>x(s)+' '+y(k*o.f)).join('L')}" fill="none" stroke="var(--red)" stroke-width="3"/>`;e.innerHTML=h;
+ $('cn').textContent=p?`En rouge, ce que la voiture accepte, en kW. En bleu, ce que vous recevrez à cette station de ${kw} kW, de ${a} à ${o.tgt} %.`:'En rouge, ce que la voiture accepte, en kW.'};
+const set=(n,la,lo)=>{pos={n,la,lo};pick=null;$('q').value='';$('sug').innerHTML='';draw()};
+let hits=[];
+const look=()=>{const v=$('q').value.trim(),m=v.match(/^(-?\d{1,2}[.,]\d+)\s*[,; ]\s*(-?\d{1,3}[.,]\d+)$/);if(m){hits=[['Position '+v,'',+m[1].replace(',','.'),+m[2].replace(',','.')]]}
+ else{const q=norm(v);hits=q.length<2?[]:V.filter(c=>c.k.startsWith(q)||c[1].split(' ').some(z=>z.startsWith(q))).sort((a,b)=>(b.k===q)-(a.k===q)||b[4]-a[4]).slice(0,6)}
+ $('sug').innerHTML=hits.map((c,i)=>`<button type="button" data-i="${i}">${esc(c[0])}${c[1]?` (${esc(c[1].split(' ')[0])})`:''}</button>`).join('')};
+const take=c=>c&&(stop(),gerr='',set(c[1]?`${c[0]} (${c[1].split(' ')[0]})`:c[0],c[2],c[3]));
+$('q').addEventListener('input',look);$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)take(hits[b.dataset.i])});
+$('f').addEventListener('submit',e=>{e.preventDefault();look();if(hits[0])take(hits[0]);else $('msg').textContent='Lieu introuvable. Essayez une ville voisine ou des coordonnées.'});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.r');if(b){pick=R[b.dataset.i].s.src||R[b.dataset.i].s;draw();$('best').scrollIntoView({block:'center'})}});
+for(const k of['soc','tgt','sort','rad','min','free','ver','cold'])$(k).addEventListener('input',()=>{if(k==='sort')pick=null;draw()});
+// Suivi GPS : démarre à l'ouverture, recalcule après 150 m, s'arrête si l'on choisit un autre lieu.
+let wid=null;const stop=()=>{if(wid!==null)navigator.geolocation.clearWatch(wid);wid=null;$('gps').textContent='Me localiser'};
+const locate=()=>{stop();let first=true;$('msg').textContent='Localisation en cours…';$('gps').textContent='Position suivie en direct';
+ wid=navigator.geolocation.watchPosition(g=>{const{latitude:a,longitude:b}=g.coords;if(!first&&hav(pos.la,pos.lo,a,b)<.15)return;if(first)pick=null;first=false;gerr='';pos={n:'Ma position',la:a,lo:b};draw()},
+ e=>{if(e.code===1){stop();gerr='Localisation refusée : autorisez-la dans les réglages du navigateur, puis touchez « Me localiser ». En attendant, ';draw()}else if(first){gerr='Signal GPS introuvable, nouvel essai en cours. En attendant, ';draw()}},{enableHighAccuracy:true,timeout:15000,maximumAge:10000})};
+if(self===top&&navigator.geolocation){$('gpsbox').hidden=false;$('gps').addEventListener('click',locate)}
+const ro=new ResizeObserver(()=>{if(S.length)draw()});ro.observe($('curve'));
+const sync=async()=>{try{const x=await fetch('https://proxy.transport.data.gouv.fr/resource/consolidation-nationale-irve-dynamique');if(!x.ok)throw 0;const L=(await x.text()).split('\n'),H=L[0].trim().split(','),ix=['id_pdc_itinerance','etat_pdc','occupation_pdc','horodatage','etat_prise_type_combo_ccs'].map(k=>H.indexOf(k));if(ix.slice(0,4).some(i=>i<0))throw 0;
+ const m=new Map(),lim=Date.now()-7*864e5;for(let i=1;i<L.length;i++){const c=L[i].trim().split(',');if(c.length<4)continue;const k=c[ix[0]].toUpperCase().replace(/[^A-Z0-9]/g,''),t=Date.parse(c[ix[3]].replace(' ','T')),o=m.get(k);if(!(t>lim)||(o&&o[2]>=t))continue;m.set(k,[c[ix[4]]==='hors_service'?'hors_service':c[ix[1]],c[ix[2]],t])}
+ live=m;$('freebox').hidden=false;$('occn').textContent=`État et occupation lus en direct à ${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}, actualisés toutes les 2 minutes. « Libre » est le dernier état transmis par la borne, pas une réservation : une voiture peut arriver avant vous.`;draw()}catch{live=null;$('freebox').hidden=true;draw();$('occn').textContent="L'occupation en direct est momentanément indisponible : regardez l'application de l'opérateur avant de partir."}};
+const boot=(d,v)=>{S=d.s;V=v;M=d;for(const c of V)c.k=norm(c[0]);$('src').textContent=d.src;const old=(Date.now()/1000-d.t)/86400;$('cnt').textContent=`Contrôle du ${day(d.t)} : ${nf(d.ok)} points retenus sur ${nf(d.decl)} déclarés.`+(old>7?` Ce contrôle date de ${Math.floor(old)} jours : demandez une mise à jour.`:'');draw();if(self.DATA){if(self===top&&navigator.geolocation)locate();sync();setInterval(()=>document.hidden||sync(),120000);document.addEventListener('visibilitychange',()=>document.hidden||sync())}};
+if(self.DATA)boot(DATA.d,DATA.v);else Promise.all(['stations.json','communes.json','meta.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([s,v,m])=>boot({s,...m},v)).catch(()=>{$('msg').textContent="Les bornes n'ont pas pu être chargées. Rechargez la page."});
+draw();
+}</script></body></html>
