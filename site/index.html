@@ -10,6 +10,7 @@
 .chk{display:flex;gap:8px;align-items:center;min-height:32px}.chk input{width:20px;height:20px;min-height:0;accent-color:#d1001f}button:disabled{opacity:.6}
 .i.z{grid-template-columns:minmax(0,1fr) auto auto}.lb{text-align:center}.lb strong{display:block;font-size:24px;line-height:1.1;white-space:nowrap}.lb small{color:var(--soft)}#zone,#pres{margin-bottom:32px}
 body.trajet div.tr{display:block}#psans{background:#fff;color:#10131c;border-radius:10px;padding:14px 16px;margin:14px 0 0}#psans .v{font-size:22px;line-height:1.2;display:block}#psans table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}#psans th,#psans td{text-align:left;padding:7px 6px 7px 0;border-bottom:1px solid #d9dce4;vertical-align:top}#psans th{font-size:13px}#psans ul{margin:0;padding-left:18px}#psans li{margin:6px 0}
+.bt{display:grid;place-items:center;min-height:44px;border:2px solid #fff;border-radius:6px;padding:4px 14px;font-size:16px;text-align:center;cursor:pointer}#phbox{position:relative}#photo{position:absolute;opacity:0;width:1px;height:1px;min-height:0}#phbox:focus-within .bt{outline:3px solid #ffd4da;outline-offset:2px}#phmsg{margin:8px 0 0;font-size:15px}
 details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:600;cursor:pointer;min-height:32px}.mes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end;margin-top:10px}.mes input{border:1px solid var(--line)!important}.mes button{background:var(--blue);border:0}
 #phero svg{display:block;width:100%;max-width:440px;margin:auto}.st{padding:14px 0}.st>*{display:block}.st small{color:var(--soft);font-size:14px}.st strong{font-size:19px;margin:4px 0}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1c);--ink:light-dark(#10131c,#f1f3fa);--soft:light-dark(#565c6b,#a9b0c4);--line:light-dark(#d9dce4,#2a3150);--blue:light-dark(#0046ad,#0a2f7a);--bar:light-dark(#0046ad,#6f9dff);--red:light-dark(#d1001f,#ff5a68);--sel:light-dark(#e9f0ff,#141d3a)}
@@ -54,7 +55,7 @@ section{margin-bottom:40px}#curve{width:100%;height:270px;display:block}svg text
 <form id="f" autocomplete="off">
 <div class="pos"><label for="q">Votre position</label><input type="text" id="q" placeholder="Ville, code postal ou 48.8566, 2.3522"><div id="sug"></div></div>
 <div id="gpsbox" hidden><button type="button" id="gps">Me localiser</button></div>
-<div><label for="soc">Batterie actuelle : <output id="socv"></output></label><input type="range" id="soc" min="3" max="95" value="20"></div>
+<div><label for="soc">Batterie actuelle : <output id="socv"></output></label><input type="range" id="soc" min="3" max="100" value="20"></div><!--PHOTO-->
 <div id="tgtbox"><label for="tgt">Charger jusqu'à : <output id="tgtv"></output></label><input type="range" id="tgt" min="20" max="100" value="80"></div>
 </form><!--PARCOURS--><p id="msg" role="status">Chargement des bornes…</p>
 <div class="hero" id="hero"><div class="sign" id="best" aria-live="polite"></div><svg id="radar" viewBox="0 0 400 400" role="img" aria-label="Stations autour de vous, le nord en haut"></svg></div>

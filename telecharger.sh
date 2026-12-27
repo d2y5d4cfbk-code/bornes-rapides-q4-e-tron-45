@@ -12,3 +12,9 @@ if [ -d raw/ocm-export/.git ]; then git -C raw/ocm-export pull -q --depth 1; els
 wait $a; wait $b; wait $c
 # En dernier : sa date sert de date de contrôle.
 curl -fsSL --compressed --retry 3 -o raw/dyn.csv "$P/consolidation-nationale-irve-dynamique"
+# Lecture des photos dans le téléphone (Tesseract, servi avec la page)
+mkdir -p raw/ocr; (d=$(mktemp -d); o="$PWD/raw/ocr"; cd "$d"
+npm pack -s tesseract.js@5.1.1 tesseract.js-core@5.1.1 @tesseract.js-data/eng@1.0.0 >/dev/null
+for f in *.tgz; do mkdir "x-$f"; tar xzf "$f" -C "x-$f"; done
+cp x-tesseract.js-5*/package/dist/{tesseract.min.js,worker.min.js} x-tesseract.js-core*/package/tesseract-core{,-simd}-lstm.wasm.js "$o"/
+cp x-*data*/package/4.0.0_best_int/eng.traineddata.gz "$o"/)

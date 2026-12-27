@@ -46,6 +46,7 @@ const apres10=(a,kw,n=10)=>{let s=Math.max(0,Math.floor(a));while(s<100&&ct(Math
 const conseils=(al,re,soc,cons,ar)=>{const froid=Math.max(28,cons*1.2),f=(k,c)=>Math.floor(soc-k*c/NET),v=x=>x<=0?'panne':x+' %',niv=k=>f(k,froid)>=10?2:f(k,cons)>=5&&f(k,froid)>0?1:0,A=niv(al),B=niv(al+re),arr=f(al,cons);
  const L=(n,k,z)=>`<tr><td><b>${n}</b><br>${nf(k)} km</td><td>${['Non','Juste','Oui'][z]}</td><td>${v(f(k,cons))}</td><td>${v(f(k,froid))}</td></tr>`;
  let h=`<b class="v">${['Non, il faut charger avant d\'arriver','Vous pouvez arriver sans charger, mais c\'est juste','Oui, vous pouvez arriver sans charger'][A]}</b><table><thead><tr><th>Avec ${soc} %</th><th>Sans charger ?</th><th>À la fin</th><th>Par grand froid</th></tr></thead><tbody>${L('Aller',al,A)}${L('Aller-retour',al+re,B)}</tbody></table><ul>`;
+ if(audi&&audi.p===soc){const q=k=>v(Math.floor(soc-k*audi.p/audi.k));h+=`<li><b>Selon l'Audi</b> (${audi.k} km d'autonomie) : ${q(al)} à l'arrivée, ${q(al+re)} après l'aller-retour. Le tableau ci-dessus est plus prudent.</li>`}
  if(A)h+=`<li><b>Avant de partir :</b> l'Audi doit afficher au moins ${Math.ceil(al*1.5/5)*5} km d'autonomie. Sinon, chargez d'abord.</li>`;
  if(A===1)h+='<li><b>À l\'aller :</b> une courte charge vous évitera d\'arriver presque vide.</li>';
  if(A===0)h+='<li><b>À l\'aller :</b> suivez les arrêts de la feuille de route ci-dessous.</li>';

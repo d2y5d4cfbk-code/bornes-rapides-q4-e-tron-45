@@ -6,6 +6,10 @@ Trouve la station qui recharge le plus vite une Audi Q4 45 e-tron autour de soi,
 
 L'onglet « Parcours » (`site/parcours.js`, version complète seulement) prend la route de l'IGN et place les arrêts recharge pour le temps total le plus court, puis recalcule la vraie route avec ces arrêts. Il indique aussi si l'on peut arriver sans charger, et les places libres autour de l'arrivée. Le départ et l'arrivée sont envoyés au service de l'IGN (data.geopf.fr).
 
+## Lecture d'une photo
+
+Une capture de l'application Audi ou une photo de l'écran remplit la batterie et l'autonomie (`site/photo.js`). La lecture se fait dans le téléphone avec Tesseract, servi avec la page : l'image n'est envoyée nulle part.
+
 ## Construire
 
 ```sh
@@ -34,6 +38,7 @@ Une borne est retenue si elle a une prise CCS d'au moins 40 kW, un accès public
 ```sh
 node tests/interface.js
 node tests/gps.js
+node tests/photo.js image.png
 node tests/parcours.js   # appelle le vrai service de l'IGN
 ```
 
