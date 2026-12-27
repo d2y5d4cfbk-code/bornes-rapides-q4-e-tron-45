@@ -9,10 +9,15 @@ Trouve la station qui recharge le plus vite une Audi Q4 45 e-tron autour de soi,
 python3 build.py      # produit autonome/index.html et site/*.json
 ```
 
-- `autonome/index.html` : version complète, en un seul fichier. À servir en https, sinon le navigateur refuse la localisation.
+- `autonome/` : version complète, à publier entière. À servir en https, sinon le navigateur refuse la localisation.
+- `icones/` : icône « Bornes Q4 » pour l'écran d'accueil du téléphone, copiée à côté de la version complète.
 - `site/` : version sans GPS ni temps réel (page Claude). Les deux viennent du même `site/index.html`.
 
 Il faut Python 3, Node.js, git et curl. Les fichiers produits ne sont pas enregistrés dans le dépôt.
+
+## Mise en ligne
+
+`.github/workflows/mise-en-ligne.yml` reconstruit les données et publie `autonome/` sur GitHub Pages chaque nuit, ou à la demande (Actions, Mise en ligne, Run workflow). Il faut d'abord activer Pages : Settings, Pages, Source : GitHub Actions. Avec un dépôt privé, Pages demande un abonnement payant.
 
 ## Bornes vérifiées
 

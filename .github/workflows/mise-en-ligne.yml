@@ -1,0 +1,39 @@
+name: Mise en ligne
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *' # chaque nuit, vers 3 h 23 ou 4 h 23 à Paris
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Pages est-il activé ?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then echo "actif=oui" >> "$GITHUB_OUTPUT"
+          else echo "::warning::GitHub Pages n'est pas activé : Settings, Pages, Source : GitHub Actions."; fi
+      - if: steps.pages.outputs.actif == 'oui'
+        uses: actions/checkout@v7
+      - if: steps.pages.outputs.actif == 'oui'
+        run: ./telecharger.sh && python3 build.py
+      - if: steps.pages.outputs.actif == 'oui'
+        uses: actions/configure-pages@v6
+      - if: steps.pages.outputs.actif == 'oui'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: autonome
+      - if: steps.pages.outputs.actif == 'oui'
+        id: deploy
+        uses: actions/deploy-pages@v5

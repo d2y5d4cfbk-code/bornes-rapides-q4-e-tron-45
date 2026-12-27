@@ -1,5 +1,5 @@
 """Construit les données : seules les bornes CCS >= 40 kW, publiques, qui se sont signalées « en service » depuis 7 jours au plus."""
-import csv,json,re,glob,math,os,statistics as st,collections as C,datetime as D
+import csv,json,re,glob,shutil,math,os,statistics as st,collections as C,datetime as D
 B=os.path.dirname(os.path.abspath(__file__));R=B+'/raw/'
 now=D.datetime.fromtimestamp(os.path.getmtime(R+'dyn.csv'),D.timezone.utc)
 nid=lambda s:re.sub(r'[^A-Z0-9]','',s.upper())
@@ -98,12 +98,19 @@ for i,c in com.items():
         if not q:continue
         p=(st.mean(a for a,_ in q),st.mean(b for _,b in q));ap=1
     V.append([c['nom'],' '.join(z),round(p[0],4),round(p[1],4),c.get('population',0),ap])
-n=rej['VERIFIES'];meta=dict(t=int(now.timestamp()),decl=rej['declares'],ok=n,src='Bornes : Base nationale des IRVE (transport.data.gouv.fr), données statiques et dynamiques. Recoupement : Open Charge Map, contributeurs CC BY 4.0. Communes : IGN et INSEE, via france-geojson.')
+n=rej['VERIFIES']
+if n<15000:raise SystemExit(f'Seulement {n} bornes vérifiées : données officielles incomplètes, rien n\'est produit.')
+meta=dict(t=int(now.timestamp()),decl=rej['declares'],ok=n,src='Bornes : Base nationale des IRVE (transport.data.gouv.fr), données statiques et dynamiques. Recoupement : Open Charge Map, contributeurs CC BY 4.0. Communes : IGN et INSEE, via france-geojson.')
 def w(p,x):open(p,'w').write(x)
 def rows(a):return '[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in a)+'\n]'
 pub=[[*s[:4],[p[:2] for p in s[4]],*s[5:]] for s in out]
 w(B+'/site/stations.json',rows(pub));w(B+'/site/communes.json',rows(V));w(B+'/site/meta.json',json.dumps(meta,ensure_ascii=False))
 h=open(B+'/site/index.html').read();data='<script>self.DATA='+json.dumps(dict(d=dict(s=out,**meta),v=V),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+'</script>'
 assert '<!--DATA-->' in h
-os.makedirs(B+'/autonome',exist_ok=True);w(B+'/autonome/index.html',h.replace('<!--DATA-->',data))
+os.makedirs(B+'/autonome',exist_ok=True);
+# Icône et installation sur l'écran d'accueil : version hébergée seulement.
+tete='<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#0046ad"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bornes Q4"></head>'
+assert h.count('</head>')==1
+w(B+'/autonome/index.html',h.replace('</head>',tete).replace('<!--DATA-->',data))
+for f in glob.glob(B+'/icones/*'):shutil.copy(f,B+'/autonome')
 print(rej,len(out),'stations',len(V),'communes',sum(v[5] for v in V),'approx; OCM',sum(s[8] for s in out),'; n par ocm src',sum(map(len,ocm.values())))
