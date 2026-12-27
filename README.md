@@ -2,6 +2,10 @@
 
 Trouve la station qui recharge le plus vite une Audi Q4 45 e-tron autour de soi, trajet et charge compris. La page suit la position GPS, n'affiche que des bornes vérifiées, lit leur disponibilité en direct et ouvre l'itinéraire dans Waze.
 
+## Parcours
+
+L'onglet « Parcours » (`site/parcours.js`, version complète seulement) prend la route de l'IGN et place les arrêts recharge pour le temps total le plus court, puis recalcule la vraie route avec ces arrêts. Il indique aussi si l'on peut arriver sans charger, et les places libres autour de l'arrivée. Le départ et l'arrivée sont envoyés au service de l'IGN (data.geopf.fr).
+
 ## Construire
 
 ```sh
@@ -30,6 +34,7 @@ Une borne est retenue si elle a une prise CCS d'au moins 40 kW, un accès public
 ```sh
 node tests/interface.js
 node tests/gps.js
+node tests/parcours.js   # appelle le vrai service de l'IGN
 ```
 
 Ils demandent Playwright avec Chromium, et des données déjà construites. Le GPS et le fichier d'état y sont simulés.

@@ -1,0 +1,7 @@
+<form id="pf" class="tr" autocomplete="off">
+<div class="pos"><label for="dest">Arrivée</label><input type="text" id="dest" placeholder="Ville, adresse, aéroport…"><div id="dsug" class="sug"></div></div>
+<div><label for="res">Batterie minimale à l'arrivée</label><select id="res"><option value="10">10 %</option><option value="20" selected>20 %</option><option value="30">30 %</option><option value="50">50 %</option></select></div>
+<div><label for="cons">Consommation prévue</label><select id="cons"><option value="18">Route, 18 kWh/100 km</option><option value="20">Mixte, 20 kWh/100 km</option><option value="24" selected>Autoroute, 24 kWh/100 km</option><option value="28">Autoroute par grand froid, 28 kWh/100 km</option></select></div>
+<div><label class="chk"><input type="checkbox" id="ar"> Aller-retour</label><button type="submit" id="pgo">Calculer le parcours</button></div>
+</form><p class="tr" id="pmsg" role="status">Le départ est « Votre position ». Indiquez l'arrivée.</p>
+<div class="tr"><p id="psans" role="status" hidden></p></div>

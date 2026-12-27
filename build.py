@@ -111,6 +111,14 @@ os.makedirs(B+'/autonome',exist_ok=True);
 # Icône et installation sur l'écran d'accueil : version hébergée seulement.
 tete='<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><meta name="theme-color" content="#0046ad"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bornes Q4"></head>'
 assert h.count('</head>')==1
+P=open(B+'/site/parcours.html').read();J=open(B+'/site/parcours.js').read()
+for m,x in(('<!--ONGLETS-->','<div class="tabs"><button type="button" id="m1" aria-pressed="true">Autour de moi</button><button type="button" id="m2" aria-pressed="false">Parcours</button></div>'),
+ ('<!--PARCOURS-->',P),('/*PARCOURS*/',J),
+ ('<div class="hero" id="hero">','<div id="pres1" class="tr"></div><div class="hero" id="hero">'),
+ ('<!--ARRETS-->','<section class="tr"><div id="pres" hidden><h2>Votre feuille de route</h2><div id="plist"></div></div><div id="zone" hidden><h2 id="zt"></h2><p class="note" id="zn" role="status"></p><div id="zl"></div></div><p class="note">Les arrêts sont des stations vérifiées, ouvertes 24 h/24 et, si possible, avec au moins 4 bornes. Comptés : 5 min par arrêt pour se brancher. Non comptés : trafic, attente et relief. L\'occupation affichée est celle de maintenant, pas celle de votre arrivée. Pour calculer la route, votre départ et votre arrivée sont envoyés au service public de l\'IGN.</p></section>')):
+    assert h.count(m)==1,m
+    h=h.replace(m,x)
+h=h.replace('<div id="pres1" class="tr"></div>','<div class="tr" id="pw"><div class="hero" id="phero"></div></div>')
 w(B+'/autonome/index.html',h.replace('</head>',tete).replace('<!--DATA-->',data))
 for f in glob.glob(B+'/icones/*'):shutil.copy(f,B+'/autonome')
 print(rej,len(out),'stations',len(V),'communes',sum(v[5] for v in V),'approx; OCM',sum(s[8] for s in out),'; n par ocm src',sum(map(len,ocm.values())))
